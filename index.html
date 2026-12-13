@@ -28,6 +28,29 @@
     header h1 { margin: 0; font-size: 1.7rem; color: var(--gold-light); }
     header p { margin: 6px 0 0; font-size: 0.95rem; opacity: 0.92; }
     .container { max-width: 960px; margin: 24px auto; padding: 0 16px 40px; }
+    
+    .status-banner {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .status-open {
+      background: #e8f5e9;
+      border: 1.5px solid #4caf50;
+      color: #1b5e20;
+    }
+    .status-closed {
+      background: #ffebee;
+      border: 1.5px solid #e53935;
+      color: #b71c1c;
+    }
+
     .leader-box {
       background: linear-gradient(135deg, #fffdf7, #fdf3d7);
       border: 2px solid var(--gold);
@@ -120,7 +143,12 @@
       transition: opacity 0.2s;
     }
     .btn-vote:hover { opacity: 0.92; }
-    .btn-vote:disabled { background: #ccc; border-color: #bbb; cursor: not-allowed; }
+    .btn-vote:disabled {
+      background: #d6d6d6;
+      color: #666;
+      border-color: #bbb;
+      cursor: not-allowed;
+    }
     .loading { grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--crimson); font-weight: 600; line-height: 1.8; }
   </style>
 </head>
@@ -132,6 +160,8 @@
 </header>
 
 <div class="container">
+  <div id="statusBanner" class="status-banner status-open" style="display:none;"></div>
+
   <div class="leader-box">
     <div>
       <div class="leader-title">👑 คะแนนโหวตสูงสุดอันดับ 1 ในขณะนี้</div>
@@ -150,6 +180,7 @@
 
 <script>
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz7GOefgEhJ6F2oHTOEBmvEtaCYraUP2y33Fok-2SbzCLvZZRaH352IVHid4DEnzGdJWg/exec';
+  let isVotingOpen = true;
 
   function loadData() {
     const oldScript = document.getElementById('jsonpScript');
@@ -174,6 +205,18 @@
   }
 
   function renderPage(data) {
+    isVotingOpen = data.isOpen !== false;
+
+    const banner = document.getElementById('statusBanner');
+    banner.style.display = 'flex';
+    if (isVotingOpen) {
+      banner.className = 'status-banner status-open';
+      banner.innerHTML = '<span>🟢 สถานะระบบ: เปิดรับคะแนนโหวตอยู่ในขณะนี้</span><span style="font-size:0.85rem; font-weight:400;">สามารถกดปุ่มโหวตด้านล่างได้ทันที</span>';
+    } else {
+      banner.className = 'status-banner status-closed';
+      banner.innerHTML = '<span>🔴 สถานะระบบ: ปิดรับคะแนนโหวตแล้ว</span><span style="font-size:0.85rem; font-weight:400;">สรุปผลคะแนนล่าสุด (งดรับคะแนนชั่วคราว)</span>';
+    }
+
     document.getElementById('leaderName').textContent = data.leaderName || '-';
     document.getElementById('leaderVotes').textContent = Number(data.leaderVotes || 0).toLocaleString();
     document.getElementById('totalVotes').textContent = Number(data.totalVotes || 0).toLocaleString();
@@ -204,8 +247,8 @@
             <span><strong>${school.votes.toLocaleString()}</strong> คะแนนโหวต</span>
             <span>${pct}%</span>
           </div>
-          <button class="btn-vote" onclick="voteSchool(${school.rowIndex}, this)">
-            👍 คลิกโหวตโรงเรียนนี้
+          <button class="btn-vote" ${!isVotingOpen ? 'disabled' : ''} onclick="voteSchool(${school.rowIndex}, this)">
+            ${isVotingOpen ? '👍 คลิกโหวตโรงเรียนนี้' : '🔒 ปิดรับคะแนนแล้ว'}
           </button>
         </div>
       `;
@@ -214,6 +257,11 @@
   }
 
   async function voteSchool(rowIndex, btn) {
+    if (!isVotingOpen) {
+      alert('ขณะนี้ระบบปิดรับคะแนนโหวตแล้ว');
+      return;
+    }
+
     const allBtns = document.querySelectorAll('.btn-vote');
     allBtns.forEach(b => b.disabled = true);
     btn.textContent = 'กำลังบันทึกผลโหวต...';
@@ -228,8 +276,7 @@
       setTimeout(loadData, 1200);
     } catch (err) {
       alert('เกิดข้อผิดพลาดในการส่งคะแนน กรุณาลองใหม่');
-      allBtns.forEach(b => b.disabled = false);
-      btn.textContent = '👍 คลิกโหวตโรงเรียนนี้';
+      loadData();
     }
   }
 
