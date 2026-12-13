@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>โหวตรางวัลมหาชน — การแข่งขันชิงช้าสวรรค์ 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson: #7b1113;
+      --crimson-dark: #4f090a;
+      --gold: #d4af37;
+      --gold-light: #f6e299;
+      --cream: #fdfaf3;
+      --card-bg: #ffffff;
+      --text-main: #2b1d1d;
+    }
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+    body { margin: 0; background: var(--cream); color: var(--text-main); }
+    header {
+      background: linear-gradient(135deg, var(--crimson-dark), var(--crimson));
+      color: #fff;
+      text-align: center;
+      padding: 28px 16px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    header h1 { margin: 0; font-size: 1.7rem; color: var(--gold-light); }
+    header p { margin: 6px 0 0; font-size: 0.95rem; opacity: 0.92; }
+    .container { max-width: 960px; margin: 24px auto; padding: 0 16px 40px; }
+    .leader-box {
+      background: linear-gradient(135deg, #fffdf7, #fdf3d7);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 4px 10px rgba(212,175,55,0.18);
+    }
+    .leader-title { font-size: 0.85rem; color: var(--crimson); font-weight: 600; }
+    .leader-name { font-size: 1.3rem; font-weight: 700; color: var(--crimson-dark); margin-top: 2px; }
+    .leader-stats { text-align: right; }
+    .leader-votes { font-size: 1.4rem; font-weight: 700; color: var(--crimson); }
+    .total-votes { font-size: 0.85rem; color: #666; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid #eadfc8;
+      border-left: 5px solid var(--crimson);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      transition: transform 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .badge-no {
+      background: var(--crimson);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .badge-rank { font-size: 0.82rem; font-weight: 600; color: #8a6608; }
+    .school-name {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 4px 0 12px;
+      line-height: 1.4;
+      min-height: 2.8em;
+    }
+    .progress-wrap {
+      background: #f0e8d5;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, var(--crimson), var(--gold));
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    .vote-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: #555;
+      margin-bottom: 12px;
+    }
+    .btn-vote {
+      width: 100%;
+      background: linear-gradient(135deg, var(--crimson), #9b1619);
+      color: #fff;
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-vote:hover { opacity: 0.92; }
+    .btn-vote:disabled { background: #ccc; border-color: #bbb; cursor: not-allowed; }
+    .loading { grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--crimson); font-weight: 600; line-height: 1.8; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏆 รางวัลมหาชน (Popular Vote)</h1>
+  <p>การแข่งขันชิงช้าสวรรค์ 2026 • คลิกโหวตให้โรงเรียนที่คุณชื่นชอบ (เชื่อมข้อมูลตรงกับตารางคะแนน)</p>
+</header>
+
+<div class="container">
+  <div class="leader-box">
+    <div>
+      <div class="leader-title">👑 คะแนนโหวตสูงสุดอันดับ 1 ในขณะนี้</div>
+      <div class="leader-name" id="leaderName">กำลังโหลดข้อมูล...</div>
+    </div>
+    <div class="leader-stats">
+      <div class="leader-votes"><span id="leaderVotes">0</span> โหวต</div>
+      <div class="total-votes">ยอดโหวตรวมทั้งหมด: <span id="totalVotes">0</span> คลิก</div>
+    </div>
+  </div>
+
+  <div id="schoolGrid" class="grid">
+    <div class="loading">กำลังดึงรายชื่อโรงเรียนจาก Google Sheets...</div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz7GOefgEhJ6F2oHTOEBmvEtaCYraUP2y33Fok-2SbzCLvZZRaH352IVHid4DEnzGdJWg/exec';
+
+  function loadData() {
+    const oldScript = document.getElementById('jsonpScript');
+    if (oldScript) oldScript.remove();
+
+    const script = document.createElement('script');
+    script.id = 'jsonpScript';
+    script.src = SCRIPT_URL + '?callback=handleSheetData&t=' + Date.now();
+    script.onerror = function() {
+      document.getElementById('schoolGrid').innerHTML = `
+        <div class="loading">
+          ❌ โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบว่าใน Apps Script ได้เลือก <b>"เวอร์ชันใหม่ (New version)"</b> ตอนกด Deploy แล้วหรือไม่
+        </div>`;
+    };
+    document.body.appendChild(script);
+  }
+
+  function handleSheetData(data) {
+    if (data && data.status === 'success') {
+      renderPage(data);
+    }
+  }
+
+  function renderPage(data) {
+    document.getElementById('leaderName').textContent = data.leaderName || '-';
+    document.getElementById('leaderVotes').textContent = Number(data.leaderVotes || 0).toLocaleString();
+    document.getElementById('totalVotes').textContent = Number(data.totalVotes || 0).toLocaleString();
+
+    const total = Number(data.totalVotes) || 0;
+    const grid = document.getElementById('schoolGrid');
+    grid.innerHTML = '';
+
+    data.schools.forEach(school => {
+      const pct = total > 0 ? ((school.votes / total) * 100).toFixed(1) : '0.0';
+      const rankText = school.rank && school.rank !== '-' ? `อันดับ ${school.rank}` : 'ยังไม่จัดอันดับ';
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="badge-no">หมายเลข ${school.no}</span>
+            <span class="badge-rank">${rankText}</span>
+          </div>
+          <div class="school-name">${school.name}</div>
+        </div>
+        <div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width: ${pct}%"></div>
+          </div>
+          <div class="vote-meta">
+            <span><strong>${school.votes.toLocaleString()}</strong> คะแนนโหวต</span>
+            <span>${pct}%</span>
+          </div>
+          <button class="btn-vote" onclick="voteSchool(${school.rowIndex}, this)">
+            👍 คลิกโหวตโรงเรียนนี้
+          </button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  async function voteSchool(rowIndex, btn) {
+    const allBtns = document.querySelectorAll('.btn-vote');
+    allBtns.forEach(b => b.disabled = true);
+    btn.textContent = 'กำลังบันทึกผลโหวต...';
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ rowIndex: rowIndex })
+      });
+      setTimeout(loadData, 1200);
+    } catch (err) {
+      alert('เกิดข้อผิดพลาดในการส่งคะแนน กรุณาลองใหม่');
+      allBtns.forEach(b => b.disabled = false);
+      btn.textContent = '👍 คลิกโหวตโรงเรียนนี้';
+    }
+  }
+
+  loadData();
+</script>
+
+</body>
+</html>
